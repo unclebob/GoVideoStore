@@ -95,3 +95,29 @@ func TestStatementFormat(t *testing.T) {
 			"You earned 3 frequent renter points",
 		statement.makeStatement())
 }
+
+func TestTotalsForOneDayNewRelease(t *testing.T) {
+	setup()
+	statement.addRental(NewRental(newRelease1, newReleaseRental, 1))
+	assertOwedAndPoints(t, 3.0, 1)
+}
+
+func TestTotalsForTwoDayNewRelease(t *testing.T) {
+	setup()
+	statement.addRental(NewRental(newRelease1, newReleaseRental, 2))
+	assertOwedAndPoints(t, 6.0, 2)
+}
+
+func TestTotalsForLongChildrensRentals(t *testing.T) {
+	setup()
+	statement.addRental(NewRental(childrensMovie, childrensRental, 1))
+	statement.addRental(NewRental(childrensMovie, childrensRental, 5))
+	assertOwedAndPoints(t, 6.0, 2)
+}
+
+func TestUnknownRentalTypeIsNil(t *testing.T) {
+	setup()
+	if rentalFactory.make("bogus") != nil {
+		t.Errorf("Expected nil rental type for unknown name")
+	}
+}
